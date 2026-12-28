@@ -1,11 +1,26 @@
-const getHealth=(req,res)=>{
+
+const pool = require("../config/db");
+
+const getHealth = async (req, res) => {
+  try {
+    await pool.query("SELECT 1");
+
     res.status(200).json({
-        status:"success",
-        message:"backend working properly",
-        project:"clearprofit",
-        timestamp:new Date().toISOString()
-        
-    })
-}
-    
-module.exports={getHealth};
+      success: true,
+      message: "clearProfit backend is healthy!",
+      database: "Connected",
+      timestamp: new Date().toISOString()
+    });
+
+  } catch (error) {
+    console.error("Database health check:", error.message);
+
+    res.status(503).json({
+      success: false,
+      message: "Database connection failed",
+      database: "Disconnected"
+    });
+  }
+};
+
+module.exports = { getHealth };
